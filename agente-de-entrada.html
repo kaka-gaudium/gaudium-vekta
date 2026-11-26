@@ -387,7 +387,7 @@ footer{margin:64px 0 40px;padding-top:24px;border-top:1px solid var(--line);colo
   <p class="sec-sub">O que já chega ao HubSpot, e o que o agente precisa gravar no lead que vem do anúncio de WhatsApp.</p>
   <div class="grid g2">
     <div class="card"><h3>Lead de site e formulário: já resolvido</h3><p>O rastreamento de anúncios do HubSpot preenche as propriedades padrão: <code>hs_analytics_source</code> (fonte original), <code>hs_analytics_source_data_1</code> e <code>_data_2</code> (campanha), <code>hs_analytics_first_url</code>, <code>hs_google_click_id</code> e <code>hs_facebook_click_id</code>. Nossos relatórios usam essas. Os campos customizados <code>utm_*</code> não são usados e o <code>utm_source</code> não existe.</p></div>
-    <div class="card"><h3>Lead do anúncio que abre o WhatsApp: o agente grava</h3><p>Esse lead não passa pelo site, e hoje não sabemos de qual anúncio veio. Na primeira mensagem, o WhatsApp entrega ao número o objeto <code>referral</code> do anúncio: <code>source_id</code> (id do anúncio), <code>source_url</code>, <code>headline</code> e <code>ctwa_clid</code> (o clique). A Gaudium cria estes 4 campos no contato antes dos testes, e o agente grava: <code>ctwa_clid</code>, <code>anuncio_whatsapp_id</code> (source_id), <code>anuncio_whatsapp_url</code> (source_url) e <code>anuncio_whatsapp_titulo</code> (headline).</p></div>
+    <div class="card"><h3>Lead do anúncio que abre o WhatsApp: o agente grava</h3><p>Esse lead não passa pelo site, e hoje não sabemos de qual anúncio veio. Na primeira mensagem, o WhatsApp entrega ao número o objeto <code>referral</code> do anúncio: <code>source_id</code> (id do anúncio), <code>source_url</code>, <code>headline</code> e <code>ctwa_clid</code> (o clique). Estes 4 campos já existem no contato (criados em 26/11), e o agente grava: <code>ctwa_clid</code>, <code>anuncio_whatsapp_id</code> (source_id), <code>anuncio_whatsapp_url</code> (source_url) e <code>anuncio_whatsapp_titulo</code> (headline).</p></div>
   </div>
   <div class="note">Isso corrige o pacote de 18/11: lá pedimos para gravar nos <code>utm_*</code> customizados. Vale o que está aqui. Detalhe completo do que chega de cada parâmetro no documento "Respostas da Machine às dúvidas da Vekta", do Kaique.</div>
 </section>
@@ -415,7 +415,7 @@ footer{margin:64px 0 40px;padding-top:24px;border-top:1px solid var(--line);colo
     <li><b>Agenda dos closers ligada ao agente</b> (Google ou Outlook). Sem ela, o agente não oferece os horários. Vekta e Gaudium.</li>
     <li><b>Número de teste no mesmo WhatsApp Business</b> da produção. Gaudium.</li>
     <li><b>Campos que a etapa SAL pede e o roteiro não pergunta:</b> o agente pergunta cidade e estado e deduz o modal da conversa. Persona, tipo de persona e "como conheceu" ficam com o closer: isso substitui o pacote de 18/11, que os listava entre os obrigatórios do SAL.</li>
-    <li><b>Campos novos no HubSpot</b>: os 4 da origem do anúncio de WhatsApp (contato) e <code>esse_sal_foi_feito_pela_avatar</code> (negócio). Gaudium.</li>
+    <li><b>Campos novos no HubSpot</b>: os 4 da origem do anúncio de WhatsApp (contato) e <code>esse_sal_foi_feito_pela_avatar</code> (negócio, opções Sim e Não). <b>Feito em 26/11.</b></li>
     <li><b>Semi operante</b> segue o caminho de operante: o agente pergunta o volume e a plataforma atual.</li>
   </ol>
 </section>
