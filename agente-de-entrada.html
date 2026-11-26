@@ -57,7 +57,7 @@ h2{font-size:28px;letter-spacing:-.02em;margin:0;font-weight:700}
 /* journey */
 .journey{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;counter-reset:p}
 .step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 14px;box-shadow:var(--shadow);position:relative}
-.step .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:700;font-size:13px;margin-bottom:10px}
+.step .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--agent-ink);font-weight:700;font-size:13px;margin-bottom:10px}
 .step b{display:block;font-size:14px;line-height:1.3}
 .step small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.4}
 @media (max-width:900px){.journey{grid-template-columns:1fr 1fr}}
@@ -387,7 +387,7 @@ footer{margin:64px 0 40px;padding-top:24px;border-top:1px solid var(--line);colo
   <p class="sec-sub">O que já chega ao HubSpot, e o que o agente precisa gravar no lead que vem do anúncio de WhatsApp.</p>
   <div class="grid g2">
     <div class="card"><h3>Lead de site e formulário: já resolvido</h3><p>O rastreamento de anúncios do HubSpot preenche as propriedades padrão: <code>hs_analytics_source</code> (fonte original), <code>hs_analytics_source_data_1</code> e <code>_data_2</code> (campanha), <code>hs_analytics_first_url</code>, <code>hs_google_click_id</code> e <code>hs_facebook_click_id</code>. Nossos relatórios usam essas. Os campos customizados <code>utm_*</code> não são usados e o <code>utm_source</code> não existe.</p></div>
-    <div class="card"><h3>Lead do anúncio que abre o WhatsApp: o agente grava</h3><p>Esse lead não passa pelo site, e hoje não sabemos de qual anúncio veio. Na primeira mensagem, o WhatsApp entrega ao número o objeto <code>referral</code> do anúncio: <code>source_id</code> (id do anúncio), <code>source_url</code>, <code>headline</code> e <code>ctwa_clid</code> (o clique). O agente grava no contato: <code>ctwa_clid</code>, <code>anuncio_whatsapp_id</code> (source_id), <code>anuncio_whatsapp_url</code> (source_url) e <code>anuncio_whatsapp_titulo</code> (headline).</p></div>
+    <div class="card"><h3>Lead do anúncio que abre o WhatsApp: o agente grava</h3><p>Esse lead não passa pelo site, e hoje não sabemos de qual anúncio veio. Na primeira mensagem, o WhatsApp entrega ao número o objeto <code>referral</code> do anúncio: <code>source_id</code> (id do anúncio), <code>source_url</code>, <code>headline</code> e <code>ctwa_clid</code> (o clique). A Gaudium cria estes 4 campos no contato antes dos testes, e o agente grava: <code>ctwa_clid</code>, <code>anuncio_whatsapp_id</code> (source_id), <code>anuncio_whatsapp_url</code> (source_url) e <code>anuncio_whatsapp_titulo</code> (headline).</p></div>
   </div>
   <div class="note">Isso corrige o pacote de 18/11: lá pedimos para gravar nos <code>utm_*</code> customizados. Vale o que está aqui. Detalhe completo do que chega de cada parâmetro no documento "Respostas da Machine às dúvidas da Vekta", do Kaique.</div>
 </section>
