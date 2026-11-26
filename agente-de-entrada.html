@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agente de entrada Vekta</title>
+<script>try{var _t=localStorage.getItem("tema");if(_t)document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f7f7f5; --surface:#ffffff; --surface-2:#f1f1ee; --ink:#0e0f10; --ink-2:#4a4b47; --muted:#5f605a;
+  --line:#e4e4df; --accent:#007a9a; --accent-soft:#eef8fb; --accent-ink:#007a9a;
+  --good:#0a6d0a; --good-soft:#e3f3e3; --warn:#8a5d00; --warn-soft:#fbf0d6; --bad:#b02a2a; --bad-soft:#fbe9e9;
+  --lead:#f1f1ee; --agent:#007a9a; --agent-ink:#ffffff; --shadow:0 1px 2px rgba(14,15,16,.05);
+  --g-verde:#55c104; --g-vermelho:#ff2823; --g-ciano:#00c9fc; --g-laranja:#ffc605; --g-grafite:#333132;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e0f11; --surface:#16171a; --surface-2:#1c1d21; --ink:#f3f3f0; --ink-2:#b9b9b2; --muted:#9a9a94;
+  --line:#26272c; --accent:#4fd6ff; --accent-soft:#0f2a32; --accent-ink:#4fd6ff;
+  --good:#3fbf5f; --good-soft:#12301b; --warn:#e8a93a; --warn-soft:#36290e; --bad:#ef6b6b; --bad-soft:#3a1a1a;
+  --lead:#1c1d21; --agent:#4fd6ff; --agent-ink:#06222b; --shadow:none;
+}
+.linha-marca{height:4px;background:linear-gradient(90deg,var(--g-verde) 0 20%,var(--g-vermelho) 20% 40%,var(--g-ciano) 40% 60%,var(--g-laranja) 60% 80%,var(--g-grafite) 80% 100%)}
+.marca{font-weight:800;letter-spacing:-.01em;font-size:15px;color:var(--ink)}
+.tema{float:right;font:inherit;font-size:13px;background:var(--surface);color:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Raleway,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+a{color:var(--accent-ink)}
+code,.chip{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+
+/* hero */
+.hero{padding:40px 0 36px;border-bottom:1px solid var(--line);background:var(--bg)}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.025em;margin:18px 0 14px;font-weight:800}
+h1 span{color:var(--accent)}
+.lede{font-size:18px;color:var(--ink-2);max-width:680px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:500;padding:6px 12px;border-radius:8px}
+nav.toc a:hover{background:var(--surface-2);color:var(--ink)}
+
+section{padding:56px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--accent);font-weight:500}
+h2{font-size:28px;letter-spacing:-.02em;margin:0;font-weight:700}
+.sec-sub{color:var(--ink-2);margin:-10px 0 24px;max-width:720px}
+
+/* journey */
+.journey{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;counter-reset:p}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 14px;box-shadow:var(--shadow);position:relative}
+.step .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:700;font-size:13px;margin-bottom:10px}
+.step b{display:block;font-size:14px;line-height:1.3}
+.step small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.4}
+@media (max-width:900px){.journey{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.journey{grid-template-columns:1fr}}
+
+/* principle cards */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 6px;font-size:17px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink-2);font-size:15px}
+.icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);font-size:18px;margin-bottom:12px}
+
+/* stage */
+.stage{display:grid;grid-template-columns:260px 1fr;gap:28px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:26px;margin-bottom:16px;box-shadow:var(--shadow)}
+@media (max-width:820px){.stage{grid-template-columns:1fr;gap:18px;padding:20px}}
+.stage .label{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--accent);font-weight:500;letter-spacing:.04em}
+.stage h3{font-size:22px;margin:6px 0 8px;letter-spacing:-.015em}
+.stage .goal{color:var(--ink-2);font-size:15px;margin:0 0 14px}
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rules li{font-size:14px;color:var(--ink-2);padding-left:22px;position:relative}
+.rules li:before{content:"";position:absolute;left:4px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.rules li.no:before{background:var(--bad)}
+
+/* chat */
+.chat{background:var(--surface-2);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:88%;padding:10px 14px;border-radius:10px;font-size:15px;line-height:1.45}
+.bubble.ag{align-self:flex-end;background:var(--agent);color:var(--agent-ink);border-bottom-right-radius:5px}
+.bubble.ld{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}
+.who{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.who.r{align-self:flex-end}
+.save{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.chip{background:var(--accent-soft);color:var(--accent-ink);padding:3px 8px;border-radius:6px}
+
+/* qualification */
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.q .tag{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);padding:4px 10px;border-radius:999px}
+.q .ask{font-size:17px;font-weight:600;line-height:1.35}
+.q .ok{font-size:13.5px;color:var(--good);background:var(--good-soft);padding:6px 10px;border-radius:8px}
+.banner{margin-top:14px;background:var(--accent);color:var(--agent-ink);border-radius:10px;padding:18px 22px;display:flex;gap:14px;align-items:center;font-weight:500}
+.banner b{font-size:20px}
+
+/* objections */
+.obj{display:grid;grid-template-columns:1fr 1.4fr;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.obj > div{padding:14px 18px}
+.obj .o{background:var(--surface-2);font-weight:600;font-size:15px}
+.obj .r{font-size:15px;color:var(--ink-2)}
+@media (max-width:640px){.obj{grid-template-columns:1fr}}
+
+/* stats */
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:var(--shadow)}
+.stat .big{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stat .big.bad{color:var(--bad)} .stat .big.good{color:var(--good)}
+.stat p{margin:8px 0 0;color:var(--ink-2);font-size:14px}
+
+/* tech */
+.tbl{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14.5px}
+.tbl th,.tbl td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line)}
+.tbl th{background:var(--surface-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tbl tr:last-child td{border-bottom:0}
+.note{border-left:3px solid var(--warn);background:var(--warn-soft);padding:14px 18px;border-radius:0 12px 12px 0;font-size:15px;margin-top:14px}
+.todo{display:grid;gap:10px;counter-reset:t}
+.todo li{list-style:none;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:14px 16px 14px 52px;position:relative}
+.todo li:before{counter-increment:t;content:counter(t);position:absolute;left:16px;top:13px;width:24px;height:24px;border-radius:50%;background:var(--warn-soft);color:var(--warn);display:grid;place-items:center;font-weight:700;font-size:12px}
+footer{margin:64px 0 40px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media print{nav.toc{display:none}.stage,.card,.q,.stat{break-inside:avoid}section{padding-top:28px}}
+</style>
+</head>
+<body>
+
+<div class="linha-marca"></div>
+<header class="hero">
+  <div class="wrap">
+    <button class="tema" type="button" onclick="(function(){var r=document.documentElement,d=r.getAttribute('data-theme')==='dark';r.setAttribute('data-theme',d?'light':'dark');try{localStorage.setItem('tema',d?'light':'dark')}catch(e){}})()">Tema</button>
+    <div class="marca">gaudium · Machine</div>
+    <span class="eyebrow">● Gaudium × Vekta · versão 3</span>
+    <h1>Agente de entrada <span>Daiana</span><br>como atender, qualificar e agendar</h1>
+    <p class="lede">O script do primeiro atendimento no WhatsApp, os campos que o agente grava no HubSpot e o ambiente de teste. Montado com o roteiro da gestora comercial e com o que funcionou em conversas reais do nosso time.</p>
+    <div class="meta">
+      <div><b>26/11/2026</b> · data</div>
+      <div><b>Tati</b> · gestora comercial</div>
+      <div><b>Letícia e Kaique</b> · marketing</div>
+      <div><b>Kaká</b> · RevOps</div>
+      <div><b>77 conversas</b> dos últimos 3 meses como base</div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#jornada">Jornada</a><a href="#hoje">Hoje × alvo</a><a href="#tom">Tom</a><a href="#script">Script</a><a href="#formulario">Formulário</a><a href="#qualificar">Qualificar</a>
+  <a href="#objecoes">Objeções</a><a href="#reuniao">Reunião</a><a href="#seguimento">Follow-up</a><a href="#encerrar">Não qualifica</a><a href="#erros">Erros a evitar</a><a href="#closers">Closers</a><a href="#preco">Preço</a><a href="#registro">Registro</a><a href="#origem">Origem</a><a href="#integracao">Integração</a><a href="#pendente">Go-live</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="jornada">
+  <div class="sec-head"><span class="sec-num">01</span><h2>A jornada em uma tela</h2></div>
+  <div class="journey">
+    <div class="step"><div class="n">1</div><b>Abrir pela ideia</b><small>pergunta aberta, nunca preço</small></div>
+    <div class="step"><div class="n">2</div><b>Dados básicos</b><small>nome, e-mail, produto, cidade</small></div>
+    <div class="step"><div class="n">3</div><b>Se já opera</b><small>volume e plataforma atual</small></div>
+    <div class="step"><div class="n">4</div><b>Qualificar</b><small>fit, prazo, investimento</small></div>
+    <div class="step"><div class="n">5</div><b>Agendar</b><small>3 horários numerados em até 48 h</small></div>
+    <div class="step"><div class="n">6</div><b>Proteger a reunião</b><small>lembretes e reagenda</small></div>
+    <div class="step"><div class="n">7</div><b>Registrar</b><small>tudo no HubSpot</small></div>
+  </div>
+</section>
+
+<section id="hoje">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Como é hoje e como queremos</h2></div>
+  <p class="sec-sub">O agente novo não copia a Daiana de hoje: ele parte do que funciona nela e corrige o que falha. Esta tabela responde "o que acontece depois da qualificação".</p>
+  <table class="tbl">
+    <thead><tr><th>Ponto</th><th>Hoje (Daiana)</th><th>Agente novo (Vekta)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Lead qualificado</b></td><td>Oferece 3 horários do closer ideal e marca a reunião com ele no HubSpot.</td><td>Igual: 3 horários numerados, com as 3 perguntas sempre feitas antes deles (seção 06) e o closer pela regra da seção 12.</td></tr>
+      <tr><td><b>Lead que não qualifica</b></td><td>Cria o contato; o fluxo atual cria um negócio, que fica em Atendimento Aberto sem closer.</td><td>Encerra com a porta aberta (seção 10) e leva o negócio a NEGÓCIO PERDIDO com o motivo da lista de 31 valores.</td></tr>
+      <tr><td><b>Saber que o SAL foi do agente</b></td><td>Não dá: o negócio entra com uma SDR humana e a contagem do SAL da Daiana é feita à mão.</td><td>Todo SAL do agente sai com o campo "SAL feito pela AVATAR" = Sim (seção 13). O relatório vira um filtro.</td></tr>
+      <tr><td><b>Origem do anúncio de WhatsApp</b></td><td>Não identificamos de qual campanha ou anúncio o lead veio.</td><td>O agente grava os dados do anúncio que chegam na primeira mensagem (seção 14).</td></tr>
+      <tr><td><b>Lead que volta pelo mesmo número</b></td><td>Começa do zero, sem ler a conversa anterior.</td><td>Lê o contato e a conversa anterior antes de responder (seção 11).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="tom">
+  <div class="sec-head"><span class="sec-num">03</span><h2>O tom da conversa</h2></div>
+  <div class="grid g3">
+    <div class="card"><div class="icon">✦</div><h3>Curto e humano</h3><p>Mensagens curtas, uma pergunta por vez. No nosso time, a mensagem típica tem cerca de 8 palavras.</p></div>
+    <div class="card"><div class="icon">↩</div><h3>Responder antes de seguir</h3><p>Se o lead perguntou, responda primeiro. Se não souber, a especialista confirma na reunião.</p></div>
+    <div class="card"><div class="icon">☺</div><h3>Informal e cordial</h3><p>"Boa!", "Show", "Perfeito". Trate por "o senhor" se o lead escrever assim. Aceite áudio; responda por escrito.</p></div>
+  </div>
+</section>
+
+<section id="script">
+  <div class="sec-head"><span class="sec-num">04</span><h2>O script, etapa por etapa</h2></div>
+
+  <div class="stage">
+    <div>
+      <div class="label">ETAPA 1</div><h3>Abrir pela ideia ou pela dor</h3>
+      <p class="goal">Entender o que o lead quer construir antes de falar de produto ou preço.</p>
+      <ul class="rules"><li>Apresentar-se como Daiana, da Machine</li><li>Uma pergunta aberta e curta</li><li class="no">Nunca abrir com preço</li></ul>
+    </div>
+    <div>
+      <div class="chat">
+        <div class="who r">Agente</div>
+        <div class="bubble ag">Oi, aqui é a Daiana, da Machine! Me conta um pouco da sua ideia para o app?</div>
+        <div class="who r">ou</div>
+        <div class="bubble ag">Quando você pensa no seu próprio app, o que mais pesa hoje: conseguir motoristas, atrair passageiros ou a estrutura e o investimento?</div>
+      </div>
+      <div class="save">Grava no negócio <span class="chip">qual_a_dor_desse_cliente__</span></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div>
+      <div class="label">ETAPA 2</div><h3>Dados básicos</h3>
+      <p class="goal">Quando o lead chega pelo WhatsApp sem ter preenchido formulário.</p>
+      <ul class="rules"><li>Se veio de formulário, confirmar em vez de perguntar de novo (seção 05)</li><li>Se o número já conversou antes, ler a conversa anterior primeiro</li><li>Perguntar se já opera, sem confiar no que está no CRM</li></ul>
+    </div>
+    <div>
+      <div class="chat">
+        <div class="bubble ag">Pra eu te direcionar melhor: seu projeto é de mobilidade (carro, táxi, mototáxi) ou de entregas?</div>
+        <div class="bubble ld">Entregas</div>
+        <div class="bubble ag">Show! E você já tem uma operação rodando ou vai começar agora?</div>
+      </div>
+      <div class="save">Grava <span class="chip">firstname</span><span class="chip">email</span><span class="chip">perfil_de_servico</span><span class="chip">status_da_central__nova_</span><span class="chip">cidade</span></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div>
+      <div class="label">ETAPA 3</div><h3>Se já opera</h3>
+      <p class="goal">As duas perguntas que mais ajudam o closer e que o time menos faz hoje.</p>
+      <ul class="rules"><li>Volume: só número, sem ponto nem letra</li><li>Plataforma ou desenvolvedor atual</li></ul>
+    </div>
+    <div>
+      <div class="chat">
+        <div class="bubble ag">Hoje vocês fazem quantas corridas (ou entregas) por mês, mais ou menos?</div>
+        <div class="bubble ld">Uns 1600 pedidos</div>
+        <div class="bubble ag">Boa! E qual plataforma vocês usam hoje?</div>
+      </div>
+      <div class="save">Grava <span class="chip">como_operante_quantas_corridas_ele_realiza_atualmente</span><span class="chip">nome_do_desenvolvedor_atual</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="formulario">
+  <div class="sec-head"><span class="sec-num">05</span><h2>O que o formulário já traz</h2></div>
+  <p class="sec-sub">Quem chega pelo formulário já respondeu parte da qualificação. O agente lê o contato no HubSpot e <b>confirma</b> o que está lá, sem perguntar de novo.</p>
+  <table class="tbl">
+    <thead><tr><th>Pergunta do formulário</th><th>Campo no contato</th><th>Como o agente usa</th></tr></thead>
+    <tbody>
+      <tr><td>"Sua operação já está em funcionamento?"</td><td><code>sua_operacao_ja_esta_em_funcionamento</code></td><td>Define o tamanho (<code>status_da_central__nova_</code>):<br>"Não, ainda não faço/disparo corridas" → Iniciante<br>"Só faço corridas por Uber/99/outro app" → Iniciante (motorista de app)<br>"Sim, administro corridas pelo whatsapp" → Semi Operante<br>"Sim, já possuo um sistema/app próprio" → Operante</td></tr>
+      <tr><td>"Em quanto tempo pretende lançar o app/sistema?"</td><td><code>em_quanto_tempo_pretende_lancar_o_appsistema</code></td><td>Confirma o prazo e grava em <code>qual_prazo_informado_</code>:<br>"Até 1 mês" → até 30 dias<br>"Até 3 meses" → pergunta se é 60 ou 90 dias<br>"Mais de 3 meses" → confirma; se mantiver, não qualifica (seção 10)</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>Entregas responde a mesma pergunta.</b> Os leads de entregas respondem <code>sua_operacao_ja_esta_em_funcionamento</code>, com as opções que falam em "corridas"; foi uma escolha do nosso formulário. Para esses leads, o agente lê "corridas" como "entregas". <b>Campos que não se usam mais:</b> <code>em_quanto_tempo_pretende_migrar</code> (substituído pela pergunta de prazo acima; nenhum contato novo em outubro e novembro) e <code>sua_operacao_de_entregas_ja_esta_em_funcionamento</code> (nenhum contato novo em outubro e novembro).</div>
+</section>
+
+<section id="qualificar">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Qualificar antes de agendar</h2></div>
+  <p class="sec-sub">As três perguntas vêm antes de oferecer horário. Hoje o time costuma convidar primeiro e perguntar depois.</p>
+  <div class="grid g3">
+    <div class="q"><span class="tag">Fit</span><div class="ask">"Pelo que você me contou, esse tipo de plataforma atende o que você precisa?"</div><div class="ok">Qualifica: Sim</div><code>o_cliente_e_fit_com_a_plataforma___fluxo_novo_</code></div>
+    <div class="q"><span class="tag">Prazo</span><div class="ask">"Você pensa em lançar o app nos próximos 3 meses?"</div><div class="ok">Qualifica: até 30, 60 ou 90 dias</div><code>qual_prazo_informado_</code></div>
+    <div class="q"><span class="tag">Investimento</span><div class="ask">"Os planos começam em R$ 199 por mês, mais a taxa de adesão. Está dentro do que você pensa investir?"</div><div class="ok">Qualifica: Sim</div><code>cliente_possui_pelo_menos_r199_…</code></div>
+  </div>
+  <div class="banner"><b>3 × sim = SAL</b><span>Gravar os campos e <code style="color:inherit">data_que_se_tornou_um_sal</code> antes de mudar a etapa do negócio.</span></div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Preço em uma linha</h3><p>"A partir de R$ 199 por mês, mais adesão." A tabela completa só se o lead pedir. O orçamento com o volume dele é a especialista que monta na reunião.</p></div>
+    <div class="card"><h3>Ninguém disse "está caro"</h3><p>A dúvida é de entendimento: adesão × mensalidade, um plano × outro. Explicar simples resolve mais do que desconto.</p></div>
+  </div>
+
+  <h3 id="preco" style="margin:30px 0 10px;font-size:18px;scroll-margin-top:70px">Tabela vigente · mensalidade mínima de cada plano</h3>
+  <table class="tbl">
+    <thead><tr><th>Plano</th><th>Mobilidade</th><th>Entregas</th></tr></thead>
+    <tbody>
+      <tr><td><b>Start</b></td><td>R$ 199</td><td>R$ 199</td></tr>
+      <tr><td><b>Growth</b></td><td>R$ 819</td><td>R$ 602</td></tr>
+      <tr><td><b>Master</b></td><td>R$ 3.498</td><td>R$ 2.186</td></tr>
+      <tr><td><b>Ultra</b></td><td colspan="2">R$ 199</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Carro, táxi, mototáxi e motorista particular entram todos como <b>mobilidade</b>: não existe mais proposta separada. Valores confirmados pela gestora comercial em 23/11/2026, os mesmos do nosso termo de aceite. O valor da adesão e a conta por volume ficam com a especialista.</div>
+</section>
+
+<section id="objecoes">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Objeções e respostas curtas</h2></div>
+  <div class="grid">
+    <div class="obj"><div class="o">"Ainda não tenho CNPJ" / "Sou MEI"</div><div class="r">Aceitamos MEI, sim! Se ainda não tem CNPJ, a especialista te mostra na reunião o caminho pra abrir. Não é motivo pra não agendar.</div></div>
+    <div class="obj"><div class="o">"Não entendi adesão e mensalidade"</div><div class="r">A adesão é paga uma vez; a mensalidade começa em R$ 199. Na reunião a especialista monta a conta com o seu volume.</div></div>
+    <div class="obj"><div class="o">"Preciso falar com meu sócio" / "Vou analisar"</div><div class="r">Claro! Tem algo que eu possa adiantar? Se ajudar, seu sócio entra junto na reunião: amanhã às 10h15 ou às 15h?</div></div>
+    <div class="obj"><div class="o">"Já tenho plataforma"</div><div class="r">Qual vocês usam hoje e o que mais incomoda nela? (grava o desenvolvedor e segue para a reunião)</div></div>
+    <div class="obj"><div class="o">"Quero testar sem reunião"</div><div class="r">Na reunião a especialista já libera o seu ambiente de teste e monta o orçamento. Leva uns 30 minutos.</div></div>
+    <div class="obj"><div class="o">Dúvida técnica (API, split, seguro)</div><div class="r">Responde curto se souber; senão: "essa a especialista detalha na reunião".</div></div>
+  </div>
+</section>
+
+<section id="reuniao">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Agendar e proteger a reunião</h2></div>
+  <p class="sec-sub">Faltar à reunião é a maior perda que vimos depois do convite.</p>
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="stat"><div class="big bad">8 de 25</div><p>conversas que não viraram venda já tinham reunião marcada</p></div>
+    <div class="stat"><div class="big">3</div><p>horários concretos e numerados em até 48 h, nunca "qual dia você prefere?"</p></div>
+    <div class="stat"><div class="big good">2×</div><p>lembretes: 1 dia antes e 30 minutos antes, com data, hora e fuso</p></div>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="label">CONVITE</div><h3>Do sim ao horário marcado</h3>
+      <ul class="rules"><li>Confirmar o horário antes de mandar o link</li><li>Se o lead pedir "hoje", buscar o primeiro horário do dia ou passar a um humano</li><li>Se faltar, oferecer na hora novos horários numerados</li></ul>
+    </div>
+    <div class="chat">
+      <div class="bubble ag">Boa! O próximo passo é um bate-papo com uma especialista: ela apresenta a tecnologia, libera seu ambiente de teste e monta um orçamento personalizado. Sem custo.</div>
+      <div class="bubble ag">Tenho estes horários:<br>1 · hoje, quinta, às 16h<br>2 · amanhã, sexta, às 10h15<br>3 · amanhã, sexta, às 15h<br>Qual prefere?</div>
+      <div class="bubble ld">2</div>
+      <div class="bubble ag">Combinado! Reunião amanhã, sexta, às 10h15, horário de Brasília, com a Lígia. Te mando o link e um vídeo curto, é bem importante assistir antes.</div>
+    </div>
+  </div>
+</section>
+
+<section id="seguimento">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Quando o lead some, e quem não é lead</h2></div>
+  <div class="grid g2">
+    <div class="card"><div class="icon">↻</div><h3>Follow-up sem ultimato</h3><p>"Vou considerar que houve desistência" não teve resposta útil em nenhuma das 5 vezes em que apareceu. Retome com uma linha que use o que o lead disse, mais um horário: "Conseguiu falar com seu sócio? Tenho amanhã às 10h15." Lead de entregas recebe mensagem de entregas.</p></div>
+    <div class="card"><div class="icon">⊘</div><h3>Encerrar ou encaminhar, sem virar SAL</h3><p>Resposta automática de outra empresa · cliente atual pedindo suporte ou cobrança (vai ao suporte) · quer ser motorista ou entregador · quer outro tipo de app, como marketplace de lojas (passa a um humano). O motivo de perda é sempre o que o lead disse, dentro da lista de 31 valores.</p></div>
+  </div>
+</section>
+
+<section id="encerrar">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Quem não qualifica: encerrar com a porta aberta</h2></div>
+  <p class="sec-sub">Quando uma das 3 respostas é "não", o agente não agenda, encerra com cordialidade e deixa a volta combinada. As mensagens partem das que o nosso time já usa.</p>
+  <div class="grid g3">
+    <div class="q"><span class="tag">Prazo acima de 3 meses</span>
+      <div class="chat" style="padding:14px"><div class="bubble ag" style="max-width:100%">Sem problemas! O importante é organizar tudo com tranquilidade. Vamos manter contato: mais perto de [mês], retomo com você pra ver os próximos passos. Qualquer novidade, estou à disposição!</div></div>
+      <div class="save" style="margin-top:4px">Perda <span class="chip">Sem prazo (maior que 3 meses)</span></div></div>
+    <div class="q"><span class="tag">Sem investimento agora</span>
+      <div class="chat" style="padding:14px"><div class="bubble ag" style="max-width:100%">Entendi, obrigada pela sinceridade! Quando fizer sentido pro seu projeto, é só me chamar aqui que a gente retoma. Desejo muito sucesso!</div></div>
+      <div class="save" style="margin-top:4px">Perda <span class="chip">Sem capital</span></div></div>
+    <div class="q"><span class="tag">Não é o que ele precisa</span>
+      <div class="chat" style="padding:14px"><div class="bubble ag" style="max-width:100%">Tudo certo, obrigada pelo retorno! Se suas necessidades mudarem, será um prazer retomar essa conversa. Tenha um excelente dia!</div></div>
+      <div class="save" style="margin-top:4px">Perda <span class="chip">Ausência de funcionalidade</span><span class="chip">Quer outro tipo de app</span></div></div>
+  </div>
+  <div class="note"><b>Duas regras:</b> como o MEI voltou a ser aceito, o agente nunca usa o motivo "Não seguiu devido a regra do CNPJ  ME (acima MEI)". E se o lead não responder mais, vale o follow-up da seção anterior, sem ultimato; esgotadas as tentativas, a perda é "Tentativas de contato esgotado".</div>
+</section>
+
+<section id="erros">
+  <div class="sec-head"><span class="sec-num">11</span><h2>Erros da Daiana que o agente novo não pode repetir</h2></div>
+  <p class="sec-sub">Tirados de conversas reais que a Letícia separou. Cada erro vira uma regra do prompt.</p>
+  <div class="grid">
+    <div class="obj"><div class="o">Entendeu "roteirizar entregas" como outro segmento e encerrou</div><div class="r">Roteirização, despacho e rastreio de pedidos <b>são entregas</b>: é o que o nosso sistema faz. Na dúvida sobre o segmento, o agente pergunta de novo com exemplos; nunca encerra sem ter certeza, e se continuar em dúvida passa a um humano.</div></div>
+    <div class="obj"><div class="o">Perguntou duas vezes "mobilidade ou entregas?"</div><div class="r">Nunca perguntar o que o lead já respondeu, na conversa ou no formulário. Antes de cada pergunta, conferir se a resposta já existe.</div></div>
+    <div class="obj"><div class="o">Mandou para a reunião só com a resposta do investimento</div><div class="r">Fit, prazo e investimento são obrigatórios. Sem os três "sim", nenhum horário é oferecido (seção 06).</div></div>
+    <div class="obj"><div class="o">"Guerra de bots": respondeu em loop a outro robô</div><div class="r">Se a resposta parece automática (texto repetido, menu numerado, pedido de endereço ou destino, "#finalizar", mensagem temporária), o agente para depois de <b>2 trocas</b> sem resposta humana e leva o negócio a NEGÓCIO PERDIDO com o motivo "CADASTRO ERRADO". Nunca responde a um robô em loop.</div></div>
+    <div class="obj"><div class="o">Lead que voltou pelo mesmo número recomeçou do zero ("Já respondi")</div><div class="r">Antes da primeira mensagem, ler o contato no HubSpot e a conversa anterior. Abrir confirmando o que já se sabe: "Vi que você falou de um app de mobilidade em [cidade], seguimos daí?"</div></div>
+  </div>
+  <div class="note" style="border-left-color:var(--good);background:var(--good-soft)"><b>O que a Daiana já faz bem e fica:</b> horários numerados para o lead responder com um número ("1, 2 ou 3"), e a confirmação com data, hora, fuso e o nome de quem vai atender: "Reunião agendada para 03/11 às 14:00, horário de Brasília, com [closer]."</div>
+</section>
+
+<section id="closers">
+  <div class="sec-head"><span class="sec-num">12</span><h2>Para quem vai a reunião</h2></div>
+  <p class="sec-sub">O closer sai do produto e do tamanho do lead, pela regra da gestora comercial. Em entregas, o HubSpot confirma: dos 42 negócios de entregas com closer desde 27/08, 40 foram para a Vitória. Em mobilidade, as faixas por volume são a regra que vale daqui em diante.</p>
+  <table class="tbl">
+    <thead><tr><th>Lead</th><th>Closer</th><th>E-mail</th><th>Id no HubSpot</th></tr></thead>
+    <tbody>
+      <tr><td><b>Entregas</b> · qualquer tamanho</td><td>Vitória Amorim</td><td>vitoriaamorim@gaudium.com.br</td><td><code>92725807</code></td></tr>
+      <tr><td><b>Mobilidade</b> · iniciante</td><td>Lígia Farchi</td><td>ligiafarchi@gaudium.com.br</td><td><code>92725888</code></td></tr>
+      <tr><td><b>Mobilidade</b> · operante até 10 mil corridas/mês e semi operante</td><td>Jéssica Janoni</td><td>jessicajanoni@gaudium.com.br</td><td><code>97412785</code></td></tr>
+      <tr><td><b>Mobilidade</b> · operante de 10 a 50 mil corridas/mês</td><td>Janaína Daiara</td><td>janainadaiara@gaudium.com.br</td><td><code>720501311</code></td></tr>
+      <tr><td><b>Mobilidade</b> · operante acima de 50 mil corridas/mês</td><td>Paulo Ribeiro</td><td>pauloribeiro@gaudium.com.br</td><td><code>720501309</code></td></tr>
+    </tbody>
+  </table>
+  <div class="note">O closer é gravado no negócio no campo <code>vendedor</code>, com o id do HubSpot acima. Se o closer certo não tiver horário em 48 h, a reunião vai para quem tiver, porque o mais importante é o cliente ser atendido rápido. A Janaína é a primeira alternativa em mobilidade.</div>
+</section>
+
+<section id="registro">
+  <div class="sec-head"><span class="sec-num">13</span><h2>Como saber que foi o agente</h2></div>
+  <p class="sec-sub">Hoje não há nada no HubSpot que diga com certeza que um SAL foi feito pela Daiana. O agente novo resolve isso desde o primeiro lead.</p>
+  <div class="grid g2">
+    <div class="card"><h3>No negócio, em todo SAL</h3><p>Campo novo <code>esse_sal_foi_feito_pela_avatar</code> = Sim, gravado junto com a mudança para SAL (mesmo padrão do campo da reunião que já existe). Na reunião, <code>essa_reuiao_foi_agendada_pela_avatar</code> = Sim. O <code>sdr_responsavel</code> segue a regra do pacote de 18/11; não há usuário novo no HubSpot.</p></div>
+    <div class="card"><h3>A prova independente</h3><p>A chave de acesso ao HubSpot é só da Vekta. No histórico do HubSpot, toda mudança de etapa feita por ela aparece como gravada por essa integração, o que permite conferir o campo acima.</p></div>
+  </div>
+</section>
+
+<section id="origem">
+  <div class="sec-head"><span class="sec-num">14</span><h2>Origem do lead</h2></div>
+  <p class="sec-sub">O que já chega ao HubSpot, e o que o agente precisa gravar no lead que vem do anúncio de WhatsApp.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Lead de site e formulário: já resolvido</h3><p>O rastreamento de anúncios do HubSpot preenche as propriedades padrão: <code>hs_analytics_source</code> (fonte original), <code>hs_analytics_source_data_1</code> e <code>_data_2</code> (campanha), <code>hs_analytics_first_url</code>, <code>hs_google_click_id</code> e <code>hs_facebook_click_id</code>. Nossos relatórios usam essas. Os campos customizados <code>utm_*</code> não são usados e o <code>utm_source</code> não existe.</p></div>
+    <div class="card"><h3>Lead do anúncio que abre o WhatsApp: o agente grava</h3><p>Esse lead não passa pelo site, e hoje não sabemos de qual anúncio veio. Na primeira mensagem, o WhatsApp entrega ao número o objeto <code>referral</code> do anúncio: <code>source_id</code> (id do anúncio), <code>source_url</code>, <code>headline</code> e <code>ctwa_clid</code> (o clique). O agente grava no contato: <code>ctwa_clid</code>, <code>anuncio_whatsapp_id</code> (source_id), <code>anuncio_whatsapp_url</code> (source_url) e <code>anuncio_whatsapp_titulo</code> (headline).</p></div>
+  </div>
+  <div class="note">Isso corrige o pacote de 18/11: lá pedimos para gravar nos <code>utm_*</code> customizados. Vale o que está aqui. Detalhe completo do que chega de cada parâmetro no documento "Respostas da Machine às dúvidas da Vekta", do Kaique.</div>
+</section>
+
+<section id="integracao">
+  <div class="sec-head"><span class="sec-num">15</span><h2>Integração e ambiente de teste</h2></div>
+  <p class="sec-sub">Todos os testes acontecem na pipeline de teste, espelho da produção. Na virada, troca-se só o id das etapas.</p>
+  <table class="tbl">
+    <thead><tr><th>Etapa</th><th>Pipeline de teste · <code>966384815</code></th><th>Produção · <code>779110948</code></th></tr></thead>
+    <tbody>
+      <tr><td>ENTRADA</td><td><code>1492658340</code></td><td><code>1139276937</code></td></tr>
+      <tr><td>ATENDIMENTO ABERTO</td><td><code>1492658341</code></td><td><code>1139276938</code></td></tr>
+      <tr><td>SAL</td><td><code>1492658342</code></td><td><code>1139276940</code></td></tr>
+      <tr><td>REUNIÃO AGENDADA</td><td><code>1492658343</code></td><td><code>1139276942</code></td></tr>
+      <tr><td>NEGÓCIO PERDIDO</td><td><code>1492658352</code></td><td><code>1139311711</code></td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>Duas regras nos testes:</b> não gravar o campo <code>comando_avatar</code> (ele dispara a nossa distribuição de leads da produção) e usar só telefones internos da Gaudium. Os demais campos e valores aceitos estão no pacote de 18/11 e no anexo.</div>
+  <div class="note"><b>Atualizações ao anexo de 18/11:</b> o MEI voltou a ser aceito, mesmo onde o anexo ainda diz "não permitido". E estes campos citados aqui existem no HubSpot, mas não estavam no anexo: <code>qual_a_dor_desse_cliente__</code>, <code>como_operante_quantas_corridas_ele_realiza_atualmente</code>, <code>nome_do_desenvolvedor_atual</code> e <code>comando_avatar</code>. Nos motivos de perda, vale sempre o valor interno do anexo.</div>
+</section>
+
+<section id="pendente">
+  <div class="sec-head"><span class="sec-num">16</span><h2>Para o go-live</h2></div>
+  <ol class="todo">
+    <li><b>Agenda dos closers ligada ao agente</b> (Google ou Outlook). Sem ela, o agente não oferece os horários. Vekta e Gaudium.</li>
+    <li><b>Número de teste no mesmo WhatsApp Business</b> da produção. Gaudium.</li>
+    <li><b>Campos que a etapa SAL pede e o roteiro não pergunta:</b> o agente pergunta cidade e estado e deduz o modal da conversa. Persona, tipo de persona e "como conheceu" ficam com o closer: isso substitui o pacote de 18/11, que os listava entre os obrigatórios do SAL.</li>
+    <li><b>Campos novos no HubSpot</b>: os 4 da origem do anúncio de WhatsApp (contato) e <code>esse_sal_foi_feito_pela_avatar</code> (negócio). Gaudium.</li>
+    <li><b>Semi operante</b> segue o caminho de operante: o agente pergunta o volume e a plataforma atual.</li>
+  </ol>
+</section>
+
+<footer>Gaudium · Machine · documento de trabalho para a implantação do agente de entrada com a Vekta · versão 3 · 26/11/2026</footer>
+</main>
+</body>
+</html>
